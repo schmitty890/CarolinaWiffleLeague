@@ -2,12 +2,36 @@ import { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import badge from '../assets/logos/crest.png';
 import usePrimaryLeague from '../hooks/usePrimaryLeague';
+import usePrelaunch from '../hooks/usePrelaunch';
 import { AuthContext } from '../context/AuthContext';
 import { InstagramIcon, DiscordIcon } from './icons/SocialIcons';
+
+const fullLeagueLinks = [
+  { label: 'About', to: '/about' },
+  { label: 'Schedule', to: '/schedule' },
+  { label: 'Standings', to: '/standings' },
+  { label: 'Stats', to: '/stats' },
+  { label: 'Teams', to: '/teams' },
+  { label: 'News', to: '/news' },
+  { label: 'Polls', to: '/polls' },
+  { label: 'Rulebook', to: '/rules' },
+  { label: 'Terms & Waiver', to: '/terms' },
+];
+
+// Pre-launch visitors only get links to the intro surfaces.
+const prelaunchLeagueLinks = [
+  { label: 'About', to: '/about' },
+  { label: 'Join the league', to: '/join-the-league' },
+  { label: 'Would you play?', to: '/interest' },
+  { label: 'Rulebook', to: '/rules' },
+  { label: 'Terms & Waiver', to: '/terms' },
+];
 
 function Footer() {
   const { league } = usePrimaryLeague();
   const { user } = useContext(AuthContext);
+  const { gated } = usePrelaunch();
+  const leagueLinks = gated ? prelaunchLeagueLinks : fullLeagueLinks;
   const discordUrl = league?.discordUrl;
   const instagramUrl = league?.instagramUrl;
   const showCommunity = !!(instagramUrl || discordUrl);
@@ -34,51 +58,13 @@ function Footer() {
               League
             </h3>
             <ul className="mt-4 space-y-2 text-sm">
-              <li>
-                <Link to="/about" className="text-gray-700 hover:text-cwl-navy">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link to="/schedule" className="text-gray-700 hover:text-cwl-navy">
-                  Schedule
-                </Link>
-              </li>
-              <li>
-                <Link to="/standings" className="text-gray-700 hover:text-cwl-navy">
-                  Standings
-                </Link>
-              </li>
-              <li>
-                <Link to="/stats" className="text-gray-700 hover:text-cwl-navy">
-                  Stats
-                </Link>
-              </li>
-              <li>
-                <Link to="/teams" className="text-gray-700 hover:text-cwl-navy">
-                  Teams
-                </Link>
-              </li>
-              <li>
-                <Link to="/news" className="text-gray-700 hover:text-cwl-navy">
-                  News
-                </Link>
-              </li>
-              <li>
-                <Link to="/polls" className="text-gray-700 hover:text-cwl-navy">
-                  Polls
-                </Link>
-              </li>
-              <li>
-                <Link to="/rules" className="text-gray-700 hover:text-cwl-navy">
-                  Rulebook
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className="text-gray-700 hover:text-cwl-navy">
-                  Terms &amp; Waiver
-                </Link>
-              </li>
+              {leagueLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className="text-gray-700 hover:text-cwl-navy">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
 

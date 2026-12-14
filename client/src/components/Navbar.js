@@ -1,9 +1,10 @@
 import { useContext, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import usePrelaunch from '../hooks/usePrelaunch';
 import logo from '../assets/logos/crest.png';
 
-const navItems = [
+const fullNavItems = [
   { label: 'Home', to: '/', end: true },
   { label: 'About', to: '/about' },
   { label: 'Schedule', to: '/schedule' },
@@ -12,6 +13,15 @@ const navItems = [
   { label: 'Teams', to: '/teams' },
   { label: 'Players', to: '/players' },
   { label: 'News', to: '/news' },
+  { label: 'Rules', to: '/rules' },
+];
+
+// Pre-launch visitors only see the intro surfaces.
+const prelaunchNavItems = [
+  { label: 'Home', to: '/', end: true },
+  { label: 'Join the league', to: '/join-the-league' },
+  { label: 'Would you play?', to: '/interest' },
+  { label: 'About', to: '/about' },
   { label: 'Rules', to: '/rules' },
 ];
 
@@ -30,16 +40,19 @@ const mobileLinkClass = ({ isActive }) => `block px-3 py-2 rounded-md text-base 
 function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, logout, isAdmin } = useContext(AuthContext);
+  const { gated } = usePrelaunch();
   const navigate = useNavigate();
+
+  const navItems = gated ? prelaunchNavItems : fullNavItems;
 
   // Smart "Team" link — shown to logged-in users only. Captains and rostered
   // players go to /my-team (the smart-redirect routes them); free agents
-  // skip straight to /teams since there's no team to manage.
+  // skip straight to the team browser (or, pre-launch, the invite page).
   let teamLink = null;
   if (user) {
     teamLink = user.currentTeam
       ? { label: 'My Team', to: '/my-team' }
-      : { label: 'Find a team', to: '/teams' };
+      : { label: 'Find a team', to: gated ? '/join-the-league' : '/teams' };
   }
 
   const handleLogout = () => {

@@ -69,8 +69,13 @@ Throughout this guide, `YOURDOMAIN.com` means the league's real domain.
    - **Root directory:** `client`
    - **Build command:** `npm run build`
    - **Output directory:** `build`
-3. **Environment variable** (build-time):
+3. **Environment variables** (build-time):
    - `REACT_APP_API_BASE` = `https://api.YOURDOMAIN.com`
+   - `REACT_APP_PRELAUNCH` — leave it **unset** to launch in pre-launch mode:
+     visitors see only the interest/signup landing experience (home page,
+     survey, join-the-league, registration), while admins see the whole site.
+     When you're ready to unveil the full site, set it to `false` and
+     redeploy. That's the only switch.
 4. Deploy. (Client-side routes like `/join-the-league` already work on refresh
    thanks to `client/public/_redirects`.)
 
