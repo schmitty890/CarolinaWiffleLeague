@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { API_BASE } from '../config';
 
 const styles = {
   container: {
@@ -63,7 +64,7 @@ function StringForm() {
     setMessage('');
 
     try {
-      const response = await axios.post('http://localhost:5001/api/strings', {
+      const response = await axios.post(`${API_BASE}/api/strings`, {
         value,
       });
 

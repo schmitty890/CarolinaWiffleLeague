@@ -1,2 +1,7 @@
 node_modules/
 package-lock.json
+.DS_Store
+server/uploads/
+
+# Generated marketing collateral (re-make with marketing/generate-flyer.mjs)
+marketing/flyer.html
