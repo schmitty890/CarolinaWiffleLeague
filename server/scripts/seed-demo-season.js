@@ -7,9 +7,12 @@
 //     spotlight, interest-survey responses.
 //
 //   npm run seed-demo-midseason             → everything above, but the 2027
-//     season is ACTIVE: the first two Saturdays' games are final with
+//     season is ACTIVE: the first half of the schedule is final with
 //     play-by-play (plate appearances), so Standings / Stats / box scores
 //     render. Registration banners correctly hide.
+//
+// Both modes schedule the FULL season: a 6-game round robin every candidate
+// Saturday from the season start through the end of July.
 //
 // Idempotent and safe around real data: demo users all end in @demo.cwl,
 // demo games/plate appearances carry DEMO_SEED in notes, demo news/polls/
@@ -326,8 +329,12 @@ async function seedTeams(season) {
   const teams = await Promise.all(TEAM_DEFS.map(async (def) => {
     let team = await Team.findOne({ season: season.id, slug: def.slug });
     if (!team) team = new Team({ ...def, season: season.id });
-    team.entryFeePaid = def.entryFeePaid;
-    team.isApproved = def.isApproved;
+    // Midseason: the season is underway, so every team has paid and been
+    // approved (otherwise they'd be missing from public standings while
+    // still having games). Launch mode keeps the mixed states to showcase
+    // the admin approval/payment queue.
+    team.entryFeePaid = MIDSEASON ? true : def.entryFeePaid;
+    team.isApproved = MIDSEASON ? true : def.isApproved;
     team.isActive = true;
     await team.save();
     return team;
@@ -442,10 +449,11 @@ async function seedAvailability(users, season) {
 const MATCHUPS = [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2]];
 
 async function seedGames(season, teams) {
-  const meetups = season.candidateDates.slice(0, 3);
+  const meetups = season.candidateDates;
+  const playedThrough = Math.floor(meetups.length / 2);
   const docs = [];
   for (let m = 0; m < meetups.length; m += 1) {
-    const done = MIDSEASON && m < 2;
+    const done = MIDSEASON && m < playedThrough;
     for (let slot = 0; slot < MATCHUPS.length; slot += 1) {
       const [awayIdx, homeIdx] = MATCHUPS[slot];
       const date = new Date(meetups[m]);
